@@ -76,6 +76,7 @@ RunOptions parseArgs(int argc, char** argv) {
         else if (a == "--direction") o.direction = next();
         else if (a == "--offset") o.offset = next();
         else if (a == "--keep-working") o.keepWorking = true;
+        else if (a == "--strict-price") o.strictPrice = true;
         else if (a == "--open-price") o.openPrice = std::stod(next());
         else if (a == "--passive-price") o.passivePrice = std::stod(next());
         else if (a == "--close-price") o.closePrice = std::stod(next());
@@ -102,6 +103,7 @@ void printCommonUsage(const char* exe) {
               << "  --direction buy|sell     test_14 direction (default buy)\n"
               << "  --offset open|close      test_14 offset (default open)\n"
               << "  --keep-working           test_14 leave the order working instead of canceling\n"
+              << "  --strict-price           test_14 reject non-tick prices instead of rounding\n"
               << "  --open-price <p>         test_15 buy-open price (fills)\n"
               << "  --passive-price <p>      test_15 buy price (queues, then canceled)\n"
               << "  --close-price <p>        test_15 sell-close price (flattens the test longs)\n"

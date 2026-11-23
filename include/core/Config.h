@@ -35,6 +35,7 @@ struct RunOptions {
     std::string direction = "buy";
     std::string offset = "open";
     bool keepWorking = false;
+    bool strictPrice = false;
     // Manual basic-trade workflow (test_15) — no market data required.
     double openPrice = 0.0;
     double passivePrice = 0.0;

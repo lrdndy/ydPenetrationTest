@@ -1426,7 +1426,16 @@ int runInstructionCheck(const RunOptions& o,const std::string& id,InstructionChe
     const int repeatCount=std::max(1,c.getInt("Validation.RepeatCount",3));
     const int validVolume=instrument?std::max(1,instrument->MinLimitOrderVolume):1;
     if(instrument&&validVolume>instrument->MaxLimitOrderVolume){r.fail("reference instrument volume","no valid limit-order volume");return;}
-    const double validPrice=instrument?instrument->Tick*1000.0:1.0;
+    // Choose a price that is a multiple of Tick AND inside the limit range when a
+    // market-data snapshot is available; otherwise fall back to Tick*1000.
+    double validPrice=instrument?instrument->Tick*1000.0:1.0;
+    if(instrument&&instrument->m_pMarketData){
+        const double upper=instrument->m_pMarketData->UpperLimitPrice;
+        const double lower=instrument->m_pMarketData->LowerLimitPrice;
+        if(std::isfinite(upper)&&std::isfinite(lower)&&upper>lower&&lower>0){
+            validPrice=legalPrice((upper+lower)/2.0,instrument->Tick);
+        }
+    }
     const double badPrice=instrument?validPrice+instrument->Tick*0.5:0.0;
     const int badVolume=instrument?instrument->MaxLimitOrderVolume+1:0;
     double outOfRangePrice=0;
@@ -2134,9 +2143,16 @@ int runTest14ManualPriceOrder(const RunOptions& o){return runEach(o,"14_manual_p
     if(!usablePrice(instrument->Tick)){
         r.fail("manual order preflight","instrument tick is invalid; no order sent");return;
     }
-    const double price=legalPrice(o.price,instrument->Tick);
+    const double price=o.strictPrice?o.price:legalPrice(o.price,instrument->Tick);
     if(!usablePrice(price)){
         r.fail("manual order preflight","price="+snapshotNumber(o.price)+" is not a positive legal price (tick="+snapshotNumber(instrument->Tick)+"); no order sent");return;
+    }
+    if(o.strictPrice){
+        // Verify the price is an exact multiple of Tick instead of rounding it.
+        const double units=price/instrument->Tick;
+        if(std::fabs(units-std::round(units))>1e-7){
+            r.fail("manual order preflight","strict price="+snapshotNumber(o.price)+" is not multiple of Tick="+snapshotNumber(instrument->Tick)+"; no order sent");return;
+        }
     }
 
     l.info("SYSTEM","account="+accountId+" event=MANUAL_ORDER source=FIXED_PRICE instrument="+instrumentId

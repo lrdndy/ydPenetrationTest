@@ -1,0 +1,19 @@
+# Local Hongli (华泰期货易达外接测试) environment. Contains credentials; git-ignored.
+RecoverySiteCount=0
+TradingServerIP=116.239.24.112
+TradingServerPort=8010
+TradingProtocol=TCP
+TCPTradingCPUID=-1
+XTCPTradingCPUID=-1
+TradingServerTimeout=10
+RecalcMode=off
+TimerCPUID=-1
+ConnectTCPMarketData=yes
+TCPMarketDataServerIP=116.239.24.112
+TCPMarketDataServerPort=8011
+TCPMarketDataTimeout=10
+TCPMarketDataCPUID=-1
+ReceiveUDPMarketData=no
+AppID=client_hongli_v1.0.0
+AuthCode=85K78P64UBX7S8JA
+LogDir=log
