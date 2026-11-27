@@ -71,6 +71,7 @@ add_yd_test(test_15_manual_basic_trade)
 add_yd_test(test_16_manual_order_count)
 add_yd_test(test_17_today_order_count)
 add_yd_test(test_18_field_validation)
+add_yd_test(yd_trade)
 add_yd_test(test_all)
 add_yd_test(test_list_instruments)
 

@@ -1,0 +1,19 @@
+# Local fzzc (易达仿真) environment. Contains credentials; git-ignored.
+RecoverySiteCount=0
+TradingServerIP=210.5.151.245
+TradingServerPort=52000
+TradingProtocol=TCP
+TCPTradingCPUID=-1
+XTCPTradingCPUID=-1
+TradingServerTimeout=10
+RecalcMode=off
+TimerCPUID=-1
+ConnectTCPMarketData=yes
+TCPMarketDataServerIP=210.5.151.245
+TCPMarketDataServerPort=52001
+TCPMarketDataTimeout=10
+TCPMarketDataCPUID=-1
+ReceiveUDPMarketData=no
+AppID=client_fzzc_1.0
+AuthCode=TSTYIDPXMFTVZNCN
+LogDir=log

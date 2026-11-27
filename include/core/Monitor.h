@@ -1,6 +1,7 @@
 #pragma once
 #include "core/Common.h"
 #include "core/Logger.h"
+#include <deque>
 
 namespace ydtest {
 struct OrderIntent {
@@ -30,6 +31,10 @@ struct MonitorThresholds {
     int cancelCount = 0;
     int duplicateCount = 0;
     int fillCount = 0;
+    // CTP-aligned sliding-window thresholds (0 disables).
+    int orderPerWindow = 0;
+    int cancelPerWindow = 0;
+    int windowPeriodMs = 0;
     bool popupEnabled = false;
 };
 
@@ -64,6 +69,8 @@ private:
     void record(const OrderIntent& x);
     void emitAlert(const char* event, int value, int threshold);
     void checkThresholds();
+    void checkWindowThresholds();
+    void pruneWindow(std::deque<std::chrono::steady_clock::time_point>& q) const;
     Logger& log_;
     std::string account_;
     MonitorThresholds thresholds_;
@@ -71,8 +78,10 @@ private:
     DuplicateStatistics duplicateStatistics_;
     bool thresholdConfigurationLogged_=false;
     bool orderAlerted_=false,cancelAlerted_=false,duplicateAlerted_=false,fillAlerted_=false;
+    bool orderWindowAlerted_=false,cancelWindowAlerted_=false;
     std::unordered_map<std::string,int> seen_;
     std::vector<std::thread> popupThreads_;
+    std::deque<std::chrono::steady_clock::time_point> orderWindow_, cancelWindow_;
     mutable std::mutex mu_;
 };
 

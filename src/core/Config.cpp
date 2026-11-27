@@ -82,6 +82,9 @@ RunOptions parseArgs(int argc, char** argv) {
         else if (a == "--close-price") o.closePrice = std::stod(next());
         else if (a == "--count-price") o.countPrice = std::stod(next());
         else if (a == "--count") o.count = std::stoi(next());
+        else if (a == "--test") o.test = next();
+        else if (a == "--duplicate") o.duplicate = std::stoi(next());
+        else if (a == "--allow-position") o.allowPosition = true;
         else if (a == "--live") o.live = true;
         else if (a == "--allow-existing-today-position") o.allowExistingTodayPosition = true;
         else if (a == "--interactive") o.interactive = true;

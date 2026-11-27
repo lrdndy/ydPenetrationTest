@@ -19,7 +19,7 @@ struct Env { Config cfg; std::string runStamp; std::filesystem::path root; std::
 Env makeEnv(const RunOptions& o){Env e; if(!e.cfg.load(o.testConfig)) throw std::runtime_error("cannot load test config: "+o.testConfig);e.runStamp=timestampForPath();e.root=std::filesystem::path(o.outputRoot)/e.runStamp;e.accounts=loadAccountsCsv(o.accounts);if(e.accounts.empty())throw std::runtime_error("no accounts in "+o.accounts);return e;}
 std::string instID(const RunOptions& o,const Config& c){return o.instrument.empty()?c.get("Test.Instrument","au2612"):o.instrument;}
 int timeout(const Config& c){return c.getInt("Test.TimeoutSeconds",12);}
-MonitorThresholds monitorThresholds(const Config& c){return {std::max(0,c.getInt("Threshold.OrderCount",0)),std::max(0,c.getInt("Threshold.CancelCount",0)),std::max(0,c.getInt("Threshold.DuplicateCount",0)),std::max(0,c.getInt("Threshold.FillCount",0)),c.getBool("Threshold.PopupEnabled",false)};}
+MonitorThresholds monitorThresholds(const Config& c){return {std::max(0,c.getInt("Threshold.OrderCount",0)),std::max(0,c.getInt("Threshold.CancelCount",0)),std::max(0,c.getInt("Threshold.DuplicateCount",0)),std::max(0,c.getInt("Threshold.FillCount",0)),std::max(0,c.getInt("Threshold.OrderPerWindow",0)),std::max(0,c.getInt("Threshold.CancelPerWindow",0)),std::max(0,c.getInt("Threshold.WindowPeriodMs",0)),c.getBool("Threshold.PopupEnabled",false)};}
 std::filesystem::path accountLog(const Env& e,const std::string& id,const Account& a){return e.root/id/(a.label.empty()?a.username:a.label)/"test.log";}
 int combine(int acc,int code){return (acc||code)?1:0;}
 

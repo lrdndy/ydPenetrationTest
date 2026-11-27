@@ -54,12 +54,20 @@ Monitor::InstructionType Monitor::instructionType(const OrderIntent& x) const {
 void Monitor::recordOrder(const OrderIntent& x) {
     std::lock_guard<std::mutex> lock(mu_);
     ++orderCount_;
+    if (thresholds_.orderPerWindow > 0 && thresholds_.windowPeriodMs > 0) {
+        orderWindow_.push_back(std::chrono::steady_clock::now());
+        checkWindowThresholds();
+    }
     record(x);
 }
 
 void Monitor::recordCancel(const OrderIntent& x) {
     std::lock_guard<std::mutex> lock(mu_);
     ++cancelCount_;
+    if (thresholds_.cancelPerWindow > 0 && thresholds_.windowPeriodMs > 0) {
+        cancelWindow_.push_back(std::chrono::steady_clock::now());
+        checkWindowThresholds();
+    }
     record(x);
 }
 
@@ -129,6 +137,9 @@ void Monitor::logThresholdConfiguration() {
         + " cancelCountThreshold=" + std::to_string(thresholds_.cancelCount)
         + " duplicateCountThreshold=" + std::to_string(thresholds_.duplicateCount)
         + " fillCountThreshold=" + std::to_string(thresholds_.fillCount)
+        + " orderPerWindow=" + std::to_string(thresholds_.orderPerWindow)
+        + " cancelPerWindow=" + std::to_string(thresholds_.cancelPerWindow)
+        + " windowPeriodMs=" + std::to_string(thresholds_.windowPeriodMs)
         + " popupEnabled=" + (thresholds_.popupEnabled ? std::string("true") : std::string("false")));
 }
 
@@ -198,5 +209,22 @@ void Monitor::checkThresholds(){
     if(thresholds_.cancelCount>0 && cancelCount_>=thresholds_.cancelCount && !cancelAlerted_){cancelAlerted_=true;emitAlert("CANCEL_COUNT_THRESHOLD",cancelCount_,thresholds_.cancelCount);}
     if(thresholds_.duplicateCount>0 && duplicateCount_>=thresholds_.duplicateCount && !duplicateAlerted_){duplicateAlerted_=true;emitAlert("DUPLICATE_ORDER_THRESHOLD",duplicateCount_,thresholds_.duplicateCount);}
     if(thresholds_.fillCount>0 && fillCount_>=thresholds_.fillCount && !fillAlerted_){fillAlerted_=true;emitAlert("FILL_COUNT_THRESHOLD",fillCount_,thresholds_.fillCount);}
+}
+
+void Monitor::pruneWindow(std::deque<std::chrono::steady_clock::time_point>& q) const {
+    if (thresholds_.windowPeriodMs <= 0) { q.clear(); return; }
+    const auto cutoff = std::chrono::steady_clock::now() - std::chrono::milliseconds(thresholds_.windowPeriodMs);
+    while (!q.empty() && q.front() < cutoff) q.pop_front();
+}
+
+void Monitor::checkWindowThresholds(){
+    pruneWindow(orderWindow_);
+    pruneWindow(cancelWindow_);
+    if(thresholds_.orderPerWindow>0 && (int)orderWindow_.size()>=thresholds_.orderPerWindow && !orderWindowAlerted_){
+        orderWindowAlerted_=true;emitAlert("ORDER_WINDOW_THRESHOLD",(int)orderWindow_.size(),thresholds_.orderPerWindow);
+    }
+    if(thresholds_.cancelPerWindow>0 && (int)cancelWindow_.size()>=thresholds_.cancelPerWindow && !cancelWindowAlerted_){
+        cancelWindowAlerted_=true;emitAlert("CANCEL_WINDOW_THRESHOLD",(int)cancelWindow_.size(),thresholds_.cancelPerWindow);
+    }
 }
 }

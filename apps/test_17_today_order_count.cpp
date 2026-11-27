@@ -40,6 +40,9 @@ int main(int argc,char** argv){
         thresholds.cancelCount=std::max(0,cfg.getInt("Threshold.CancelCount",0));
         thresholds.duplicateCount=std::max(0,cfg.getInt("Threshold.DuplicateCount",0));
         thresholds.fillCount=std::max(0,cfg.getInt("Threshold.FillCount",0));
+        thresholds.orderPerWindow=std::max(0,cfg.getInt("Threshold.OrderPerWindow",0));
+        thresholds.cancelPerWindow=std::max(0,cfg.getInt("Threshold.CancelPerWindow",0));
+        thresholds.windowPeriodMs=std::max(0,cfg.getInt("Threshold.WindowPeriodMs",0));
         thresholds.popupEnabled=cfg.getBool("Threshold.PopupEnabled",false);
         ydtest::Monitor monitor(log,accountId,thresholds);
 

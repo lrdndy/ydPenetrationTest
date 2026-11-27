@@ -43,6 +43,10 @@ struct RunOptions {
     // Manual order/cancel count monitoring (test_16) — no market data required.
     double countPrice = 0.0;
     int count = 2;
+    // yd_trade CTP-aligned subcommands.
+    std::string test;
+    int duplicate = 1;
+    bool allowPosition = false;
     bool live = false;
     bool allowExistingTodayPosition = false;
     bool interactive = false;
